@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+*.pt
+*.pth
+data/processed/
+data/raw/
+logs/
+checkpoints/
+benchmarks/**/results/
+paired_10db.csv
+!results/paired_10db.csv

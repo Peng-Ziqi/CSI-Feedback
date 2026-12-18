@@ -1,0 +1,25 @@
+{
+  "python": "3.10.19",
+  "pytorch": "2.10.0",
+  "numpy": "2.2.6",
+  "device": "cpu",
+  "threads": 4,
+  "batch_size": 4,
+  "seed": 2026,
+  "snr_db": 10,
+  "gate_mode": "estimate",
+  "compression": 4,
+  "state_input": "zero",
+  "tau": 0.5,
+  "alpha": 0.9,
+  "guidance": 0,
+  "sequences": 2001,
+  "sha256": {
+    "test_tr38901_seq.pt": "bf05699fd330dda06758676cb8538cc9eabec7f965eab19ee1aa58f392f614d3",
+    "final_unified_tr38901_cr4.pt": "08a8645f25d4abe65027a1a8f225ef02372f67e9d14f337841e724896748c1cd",
+    "onestep_video_swin_tr38901_cr4_snrcond_repa05.pt": "0c084e2391d6a5ee47506ed410e6c13948eab8fcce239c1d05daa344287f5e79",
+    "onestep_video_swin_tr38901_cr4_vit_snrcond_repa05.pt": "ddcc6e31fbe6401acbb9fce778eab8f56f529662604246e08ba6046b9d4bdd4e",
+    "onestep_video_swin_tr38901_cr4_snrcond_repa05_w4x4x8.pt": "3439c75128897a7e5fee4ff25659bebffdfcfbefc75d2081ca2b35ba5156c9b2",
+    "paired_10db.csv": "251df8856f0fde2d33e503dd93168149a6b85e5a6402b4ab964f6bae6f810d12"
+  }
+}
