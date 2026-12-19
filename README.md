@@ -1,31 +1,33 @@
-# One-Step SNR-Conditioned Video Swin Refinement for Time-Varying CSI Feedback
+# One-Step SNR-Conditioned Video-Swin Transformer for Compressed Feedback of Time-Varying CSI
 
 **Ziqi Peng**
 
-A frame-wise joint source–channel codec transmits compressions of eight channel snapshots over a noisy link. At the receiver a Transformer estimates one residual correction for the entire sequence. Swin-2 and Swin-4 refer to the temporal window size. Both take eight frames.
+A frame-wise joint source–channel codec transmits eight CSI snapshots over a noisy feedback link. A Video-Swin Transformer predicts one residual correction for the entire sequence using the feedback SNR. Its local windows span two frames, four antenna positions and eight frequency positions on the latent grid.
 
-## Check the reported results without training
+## Paper results
 
-Use Python 3.10 or newer. The summary reads the included CSV files and only needs NumPy.
+Run the following command with Python 3.10 or newer to read the included results.
 
 ```bash
 python -m pip install "numpy>=1.24"
-python summarize.py
+python summarize.py --sweeps-only
 ```
 
-The first part prints the five SNR points, group means and percentage reductions. The last part recomputes the paired estimates and 95% percentile intervals using 10,000 paired bootstrap samples with seed 2026. To inspect just the archived sweeps run `python summarize.py --sweeps-only`.
+| Paper method | Output label | Mean NMSE | Mean TCE |
+| --- | --- | ---: | ---: |
+| CsiNet | CsiNet | 0.071825 | 63.12479 |
+| CsiNet-Plus | CsiNet-Plus | 0.065430 | 51.19853 |
+| Transformer | Global | 0.041795 | 3.23778 |
+| Video-Swin Transformer | Swin-2 | 0.038008 | 1.66090 |
 
-| Fourfold compression | Mean NMSE | Mean TCE |
-| --- | ---: | ---: |
-| CsiNet adaptation | 0.071825 | 63.12479 |
-| CsiNet-Plus adaptation | 0.065430 | 51.19853 |
-| SD-CsiNet adaptation | 0.110603 | 50.72908 |
-| Coarse decoder | 0.067429 | 51.72759 |
-| Global Transformer | 0.041795 | 3.23778 |
-| Swin-2 | 0.038008 | 1.66090 |
-| Swin-4 | 0.036995 | 1.53963 |
+Each value averages linear per-sequence ratios over the test set and then over 0, 5, 10, 15 and 20 dB at a compression ratio of four. The Video-Swin Transformer reduces mean NMSE by 9.06% and mean TCE by 48.70% relative to the Transformer.
 
-Each value averages the linear per-sequence ratios over the test set and then over 0, 5, 10, 15 and 20 dB. The reference coarse values come from the same run as Swin-2. Each subgroup evaluation samples feedback noise again. The controlled three-way ablation has its own retrained checkpoints. Compare its variants within that experiment.
+- Table 1 uses [the simulation settings](results/meta_tr38901_seq.json).
+- Tables 2 and 3 and Figure 3 use the five overall SNR rows for each of the four methods. The proposed model uses [these results](results/test_onestep_video_swin_tr38901_cr4_snrcond_repa05_g00_alpha09.csv).
+- Table 4 follows the output labels `Unconditioned`, `Small step`, `Guided` and `Swin-2`, in that order.
+- Table 5 and Figures 4 and 5 use the speed and scenario means. Scenario 0 denotes UMa and scenario 1 denotes UMi.
+
+Additional experiments in this repository include the coarse decoder, SD-CsiNet, a four-frame attention window, other compression ratios, timing benchmarks and a paired test at 10 dB. Run `python summarize.py` to include the paired bootstrap estimates.
 
 ## Inspect or rerun the models
 
@@ -50,7 +52,7 @@ bash reproduce.sh rates
 bash reproduce.sh profile
 ```
 
-Run in a fresh working directory. The stages create `data/processed/`, `checkpoints/` and `logs/`. The supplied `results/` stays separate. Re-running training can overwrite outputs in the working directories. Only load trusted local PyTorch checkpoints. The default training settings target CUDA. Profiling uses a single GPU and the paper reports measurements on an RTX 4090. Measurements and trained weights can vary across hardware and software versions.
+Run in a fresh working directory. The stages create `data/processed/`, `checkpoints/` and `logs/`. The supplied `results/` stays separate. Re-running training can overwrite outputs in the working directories. Only load trusted local PyTorch checkpoints. The default training settings target CUDA. The optional profiling results use a single RTX 4090. Measurements and trained weights can vary across hardware and software versions.
 
 - `data/` contains the TR 38.901 UMa/UMi generator and frame conversion. Partitioning precedes flattening. Normalization uses the training maximum and clips all splits to [-1, 1].
 - `models/` includes the frame codec, two CsiNet variants, global Transformer and Video Swin refiner. The codeword dimension is the number of real channel uses. The inference gate takes a source-dependent score. The decoder and conditioned refiner receive the specified SNR.
